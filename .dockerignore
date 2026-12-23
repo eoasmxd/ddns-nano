@@ -1,0 +1,9 @@
+.git
+.github
+bin/
+packages/
+dist/
+ddns-*_*
+*.exe
+*.swp
+

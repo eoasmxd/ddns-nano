@@ -1,0 +1,50 @@
+name: Deploy Worker
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy-worker:
+    name: Deploy Cloudflare Worker
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Validate secrets and configure route
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_WORKER_DOMAIN: ${{ secrets.CLOUDFLARE_WORKER_DOMAIN }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets must be set."
+            exit 1
+          fi
+
+          DOMAIN=$(printf '%s' "${CLOUDFLARE_WORKER_DOMAIN:-}" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | tr '[:upper:]' '[:lower:]')
+          if [ -n "$DOMAIN" ]; then
+            if [[ ! "$DOMAIN" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$ ]]; then
+              echo "::error::CLOUDFLARE_WORKER_DOMAIN must be a single valid hostname (e.g. ip.example.com)."
+              exit 1
+            fi
+            sed -i 's/^workers_dev = true$/workers_dev = false/' worker/wrangler.toml
+            grep -q '^workers_dev = false$' worker/wrangler.toml
+            printf '\npreview_urls = false\nroutes = [\n  { pattern = "%s", custom_domain = true }\n]\n' "$DOMAIN" >> worker/wrangler.toml
+            echo "Configured custom domain route from CLOUDFLARE_WORKER_DOMAIN (workers_dev=false, preview_urls=false)."
+          else
+            echo "CLOUDFLARE_WORKER_DOMAIN is not set; deploying with workers_dev=true."
+          fi
+
+      - name: Deploy with Wrangler
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          command: deploy

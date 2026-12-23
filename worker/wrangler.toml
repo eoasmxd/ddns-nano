@@ -1,0 +1,12 @@
+name = "ddns-nano-ip"
+main = "index.js"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+# Optional: bind a custom domain directly for local Wrangler deployments.
+# In GitHub Actions, set the CLOUDFLARE_WORKER_DOMAIN secret instead of committing your domain here.
+# 可选：本地使用 Wrangler 部署时可直接取消注释绑定自定义域名。
+# 在 GitHub Actions 中建议通过 CLOUDFLARE_WORKER_DOMAIN Secret 注入，避免在仓库中提交私有域名。
+# routes = [
+#   { pattern = "ip.example.com", custom_domain = true }
+# ]

@@ -1,0 +1,78 @@
+name: Validate
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  validate:
+    name: Build & Validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Setup Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: '1.22'
+          cache: false
+
+      - name: Run Go Vet
+        run: |
+          go vet ./...
+
+      - name: Validate Worker
+        run: |
+          node --check worker/index.js
+          python3 -c 'import tomllib; tomllib.load(open("worker/wrangler.toml", "rb"))'
+
+      - name: Validate Linux Build
+        run: |
+          mkdir -p dist/linux_amd64
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/linux_amd64/ddns-manual ./cmd/manual
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/linux_amd64/ddns-cf ./cmd/cloudflare
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/linux_amd64/ddns-aliyun ./cmd/aliyun
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/linux_amd64/ddns-dnspod ./cmd/dnspod
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/linux_amd64/ddns-aws ./cmd/aws
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/linux_amd64/ddns-gd ./cmd/gd
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/linux_amd64/ddns-dgon ./cmd/dgon
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/linux_amd64/ddns-gcloud ./cmd/gcloud
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/linux_amd64/ddns-namecheap ./cmd/namecheap
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/linux_amd64/ddns-azure ./cmd/azure
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/linux_amd64/ddns-ovh ./cmd/ovh
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/linux_amd64/ddns-hetznercloud ./cmd/hetznercloud
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/linux_amd64/ddns-duckdns ./cmd/duckdns
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/linux_amd64/ddns-porkbun ./cmd/porkbun
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/linux_amd64/ddns-namesilo ./cmd/namesilo
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/linux_amd64/ddns-vultr ./cmd/vultr
+
+      - name: Validate Windows Build
+        run: |
+          mkdir -p dist/windows_amd64
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/windows_amd64/ddns-manual.exe ./cmd/manual
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/windows_amd64/ddns-cf.exe ./cmd/cloudflare
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/windows_amd64/ddns-aliyun.exe ./cmd/aliyun
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/windows_amd64/ddns-dnspod.exe ./cmd/dnspod
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/windows_amd64/ddns-aws.exe ./cmd/aws
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/windows_amd64/ddns-gd.exe ./cmd/gd
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/windows_amd64/ddns-dgon.exe ./cmd/dgon
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/windows_amd64/ddns-gcloud.exe ./cmd/gcloud
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/windows_amd64/ddns-namecheap.exe ./cmd/namecheap
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/windows_amd64/ddns-azure.exe ./cmd/azure
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/windows_amd64/ddns-ovh.exe ./cmd/ovh
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/windows_amd64/ddns-hetznercloud.exe ./cmd/hetznercloud
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/windows_amd64/ddns-duckdns.exe ./cmd/duckdns
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/windows_amd64/ddns-porkbun.exe ./cmd/porkbun
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/windows_amd64/ddns-namesilo.exe ./cmd/namesilo
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags "-s -w" -v -o dist/windows_amd64/ddns-vultr.exe ./cmd/vultr
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: ddns-nano-debug
+          path: dist/
+          retention-days: 1
+

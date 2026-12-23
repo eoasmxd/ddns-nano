@@ -1,0 +1,34 @@
+# Compiled objects and libraries / 编译生成的目标文件与库
+*.o
+*.a
+*.so
+
+# Temporary build and test directories / 临时构建与测试目录
+_obj
+_test
+
+# Compiler intermediates / 各架构编译器中间产物
+*.[568vq]
+[568vq].out
+
+*.cgo1.go
+*.cgo2.c
+_cgo_defun.c
+_cgo_gotypes.go
+_cgo_export.*
+
+_testmain.go
+
+*.exe
+*.test
+*.prof
+
+# Build outputs / 本项目构建产物
+bin/
+packages/
+dist/
+ddns-*_*
+
+# Editor swap files / 编辑器缓存
+*.swp
+
