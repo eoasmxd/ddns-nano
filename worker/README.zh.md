@@ -21,14 +21,12 @@
 
 ### 步骤 1：创建 Cloudflare API Token
 
-前往 Cloudflare 控制台（**个人资料 → API 令牌 → 创建令牌**），可直接基于官方 **Edit Cloudflare Workers** 模板创建（并将资源范围限定到当前账户与目标主域名），或手动授予以下权限：
+前往 Cloudflare 控制台（**个人资料 → API 令牌 → 创建令牌**），可直接基于官方 **Edit Cloudflare Workers** 模板创建（并将资源范围限定到当前账户与目标主域名），或手动授予以下最小权限：
 
 | 作用域 | 权限 | 说明 |
 | :--- | :--- | :--- |
 | 账户（Account） | `Workers Scripts: Edit`（编辑 Workers 脚本） | 始终必需 |
 | 区域（Zone） | `Workers Routes: Edit`（目标主域名 Workers 路由编辑权限） | 配置 `CLOUDFLARE_WORKER_DOMAIN` 时必需 |
-| 区域（Zone） | `DNS: Edit`（目标主域名 DNS 编辑权限） | 配置 `CLOUDFLARE_WORKER_DOMAIN` 时必需 |
-| 区域（Zone） | `SSL and Certificates: Edit`（目标主域名 SSL 证书编辑权限） | 配置 `CLOUDFLARE_WORKER_DOMAIN` 时必需 |
 
 ### 步骤 2：配置 GitHub 仓库 Secrets
 
