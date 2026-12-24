@@ -21,14 +21,12 @@ This repository includes [.github/workflows/deploy-worker.yml](../.github/workfl
 
 ### Step 1: Create a Cloudflare API Token
 
-In the Cloudflare Dashboard (**My Profile → API Tokens → Create Token**), you can either start from the official **Edit Cloudflare Workers** template (scoped to your account and target zone), or grant these permissions manually:
+In the Cloudflare Dashboard (**My Profile → API Tokens → Create Token**), you can either start from the official **Edit Cloudflare Workers** template (scoped to your account and target zone), or grant these minimum permissions manually:
 
 | Scope | Permission | Required When |
 | :--- | :--- | :--- |
 | Account | `Workers Scripts: Edit` | Always required |
 | Zone | `Workers Routes: Edit` (for the target zone) | Required when using `CLOUDFLARE_WORKER_DOMAIN` |
-| Zone | `DNS: Edit` (for the target zone) | Required when using `CLOUDFLARE_WORKER_DOMAIN` |
-| Zone | `SSL and Certificates: Edit` (for the target zone) | Required when using `CLOUDFLARE_WORKER_DOMAIN` |
 
 ### Step 2: Configure GitHub Repository Secrets
 
